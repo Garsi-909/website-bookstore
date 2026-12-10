@@ -29,7 +29,7 @@
 |-----------|------------|
 | Frontend | React |
 | Backend | Java / Spring Boot |
-| База данных | PostgreSQL |
+| База данных | MySQL |
 | Дизайн | Figma |
 | Контроль версий | Git / GitHub |
 
