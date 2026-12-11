@@ -67,7 +67,7 @@
 
 **Документация:**
 - [Описание базы данных](BookstoreDB/docs/database.md)
-- [Схема базы данных](BookstoreDB/docs/er-diagram.md)
+- [Схема базы данных](BookstoreDB/docs/er-diagram.png)
 - [SQL-скрипт создания БД](BookstoreDB/database/schema.sql)
 
 ## 6. Архитектура и структура проекта
