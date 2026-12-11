@@ -114,5 +114,5 @@ project/
 | Участник | Зона ответственности | GitHub |
 |----------|---------------------|--------|
 | Гладких Дарья | Серверная часть, БД | [Профиль](https://github.com/Garsi-909) |
-| Напазакова София | Frontend, БД, Backend | [Профиль](https://github.com/Sefkrit) |
+| Напазакова София | Frontend, Backend | [Профиль](https://github.com/Sefkrit) |
 | Прохоренко Виктория | Координация команды, Backend, Tester | [Профиль](https://github.com/) |
