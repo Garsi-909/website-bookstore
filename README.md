@@ -66,9 +66,9 @@
 - Отзывы
 
 **Документация:**
-- [Описание базы данных](docs/database.md)
-- [Схемы базы данных](docs/er-diagram.md)
-- [SQL-скрипт создания БД](database/schema.sql)
+- [Описание базы данных](BookstoreDB/docs/database.md)
+- [Схема базы данных](BookstoreDB/docs/er-diagram.md)
+- [SQL-скрипт создания БД](BookstoreDB/database/schema.sql)
 
 ## 6. Архитектура и структура проекта
 
