@@ -1,1 +1,48 @@
+@model dynamic
+@{
+    ViewData["Title"] = "Главная";
+    var rec = (List<Zabooks.Models.Book>)ViewBag.Recommendations;
+    var nw  = (List<Zabooks.Models.Book>)ViewBag.New;
+    var hits= (List<Zabooks.Models.Book>)ViewBag.Hits;
+}
+<section class="hero">
+    <img src="~/images/logo_1.svg" alt="Zabooks" class="hero-logo" />
+    <img src="~/images/hero-bg.jpg" alt="" class="hero-bg" />
+    <div class="hero-overlay"></div>
+    <div class="hero-text">
+        <h1>Побалуй своего книжного червя</h1>
+        <p>Забронируй книгу уже прямо сейчас!</p>
+        <img src="~/images/Strelka.svg" alt="" class="hero-arrow" />
+    </div>
+    <img src="~/images/mascot.svg" alt="" class="hero-mascot" />
+</section>
 
+<div class="section-divider"></div>
+
+<section class="shelf">
+    <div class="shelf-head">
+        <h2>Рекомендации</h2>
+        <a class="btn btn-primary btn-catalog" href="/Catalog">Каталог</a>
+    </div>
+    <div class="shelf-row">
+        @foreach (var b in rec) { <partial name="_BookCard" model="b" /> }
+    </div>
+</section>
+
+<section class="shelf">
+    <div class="shelf-head">
+        <h2>Новинки</h2>
+    </div>
+    <div class="shelf-row">
+        @foreach (var b in nw) { <partial name="_BookCard" model="b" /> }
+    </div>
+</section>
+
+<section class="shelf">
+    <div class="shelf-head">
+        <h2>Хиты продаж</h2>
+    </div>
+    <div class="shelf-row">
+        @foreach (var b in hits) { <partial name="_BookCard" model="b" /> }
+    </div>
+</section>
