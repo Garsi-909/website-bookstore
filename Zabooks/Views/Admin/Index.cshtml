@@ -1,1 +1,51 @@
+@{
+    var users = (List<Zabooks.Models.User>)ViewBag.Users;
+    var books = (List<Zabooks.Models.Book>)ViewBag.Books;
+}
+<h1 class="page-title">Админ-панель</h1>
 
+<h2>Пользователи</h2>
+<table class="admin-table">
+    <tr><th>ID</th><th>Логин</th><th>Никнейм</th><th>Роль</th><th></th></tr>
+    @foreach (var u in users)
+    {
+        <tr>
+            <td>@u.Id</td>
+            <td>@u.Username</td>
+            <td>@u.Nickname</td>
+            <td>@u.Role</td>
+            <td>
+                <form asp-action="ChangeRole" method="post" style="display:inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="userId" value="@u.Id" />
+                    <select name="role">
+                        <option value="customer" selected="@(u.Role == "customer")">customer</option>
+                        <option value="manager" selected="@(u.Role == "manager")">manager</option>
+                        <option value="admin" selected="@(u.Role == "admin")">admin</option>
+                    </select>
+                    <button class="btn btn-sm">Ок</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>
+
+<h2>Книги</h2>
+<table class="admin-table">
+    <tr><th>ID</th><th>Название</th><th>Цена</th><th></th></tr>
+    @foreach (var b in books)
+    {
+        <tr>
+            <td>@b.Id</td>
+            <td>@b.Title</td>
+            <td>@b.Price</td>
+            <td>
+                <form asp-action="DeleteBook" method="post" style="display:inline">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@b.Id" />
+                    <button class="btn btn-danger btn-sm">Удалить</button>
+                </form>
+            </td>
+        </tr>
+    }
+</table>
