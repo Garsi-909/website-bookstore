@@ -1,1 +1,77 @@
+@using System.Security.Claims
+@using Zabooks.Services
+@using Zabooks.Data
+@{
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var avatar = "avatar1.png";
+    if (isAuth)
+    {
+        var uid = User.FindFirstValue(AuthClaims.UserId);
+        var db = Context.RequestServices.GetService(typeof(ApplicationDbContext)) as ApplicationDbContext;
+        avatar = db?.Users.Find(int.Parse(uid!))?.Avatar ?? "avatar1.png";
+    }
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    var isHome = controller == "Home";
+}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>Zabooks</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+<header class="topbar">
+    <div class="topbar-inner">
+        @if (!isHome)
+        {
+            <a href="/" class="logo-link">
+                <img src="~/images/logo.svg" alt="Zabooks" class="logo" />
+            </a>
+        }
 
+        <div class="topbar-content">
+            <div class="store-picker">Адрес магазина ул. XXXXXX XX ▼</div>
+
+            <div class="search-row">
+                <form class="search" action="/Catalog" method="get">
+                    <input type="text" name="q" placeholder="Поиск" value="@Context.Request.Query["q"]" />
+                    <button type="submit" class="search-btn">
+                        <img src="~/images/icon-search.svg" alt="Поиск" />
+                    </button>
+                </form>
+
+                <nav class="nav-icons">
+                    <a href="/Cart" title="Корзина">
+                        <img src="~/images/icon-cart.svg" alt="Корзина" />
+                    </a>
+                    <a href="#" title="Меню" class="menu-btn">
+                        <img src="~/images/icon-menu.svg" alt="Меню" />
+                    </a>
+                    @if (isAuth)
+                    {
+                        <a href="/Profile" title="Личный кабинет" class="avatar-link">
+                            <img src="~/images/@avatar" alt="Профиль" class="nav-avatar" />
+                        </a>
+                    }
+                    else
+                    {
+                        <a href="/Account/Login" title="Вход / регистрация">
+                            <img src="~/images/icon-login.svg" alt="Вход" />
+                        </a>
+                    }
+                </nav>
+            </div>
+        </div>
+    </div>
+</header>
+<main class="page">
+    @RenderBody()
+</main>
+<footer class="footer">
+    <a href="#">Разработчики</a>
+    <a href="#">Сообщить о проблеме</a>
+</footer>
+</body>
+</html>
