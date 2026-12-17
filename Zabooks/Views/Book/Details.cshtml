@@ -1,1 +1,68 @@
+@model Zabooks.Models.Book
+@{
+    var categories = Model.BookCategories.Select(bc => bc.Category?.Name).Where(n => n != null);
+    var inStock = Model.Inventory.Sum(i => i.Quantity);
+    var reviews = Model.Reviews.Where(r => r.IsApproved).OrderByDescending(r => r.CreatedAt).ToList();
+}
+<div class="book-details">
+    <div class="book-details-left">
+        <div class="book-cover-big">
+            @if (!string.IsNullOrEmpty(Model.CoverImage))
+            { <img src="~/images/@Model.CoverImage" alt="@Model.Title" /> }
+            else
+            { <img src="~/images/book-default.png" alt="@Model.Title" /> }
+        </div>
+    </div>
+    <div class="book-details-right">
+        <h1>@Model.Title</h1>
+        <div class="author">@Model.Author?.Name</div>
 
+        <div class="badges">
+            <span class="badge badge-yellow">Оценка: @Model.RatingAvg.ToString("0.0")</span>
+            <span class="badge badge-yellow">Отзывов: @Model.RatingCount</span>
+        </div>
+
+        <div class="description">
+            <div class="desc-title">Описание</div>
+            <p class="desc-text">@Model.Description</p>
+        </div>
+
+        <div class="specs">
+            <div>Жанр: @string.Join(", ", categories)</div>
+            <div>Издательство: @(Model.Publisher?.Name ?? "—")</div>
+            <div>Наличие: @inStock шт.</div>
+            <div>Страниц: @(Model.Pages?.ToString() ?? "—")</div>
+            <div>Вес: @(Model.Weight?.ToString("0") ?? "—") г</div>
+            <div>Год выпуска: @(Model.YearPublished?.ToString() ?? "—")</div>
+        </div>
+
+        <form asp-controller="Cart" asp-action="Add" method="post" class="buy-row">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="bookId" value="@Model.Id" />
+            <button class="btn btn-primary btn-lg">В корзину</button>
+        </form>
+    </div>
+</div>
+
+<h2 class="section-title">Отзывы на это издание</h2>
+<div class="reviews">
+    <div class="reviews-header">
+        <span class="badge badge-white">@Model.RatingAvg.ToString("0.0")</span>
+        <span class="stars">@Html.Raw(string.Concat(Enumerable.Repeat("★", (int)Math.Round(Model.RatingAvg))))</span>
+        <a href="#" class="btn btn-primary">Оставить отзыв</a>
+    </div>
+
+    @foreach (var r in reviews)
+    {
+        <div class="review-card">
+            <div class="review-avatar"></div>
+            <div class="review-user">@r.User?.Nickname</div>
+            <div class="review-rating">@r.Rating ★</div>
+            <div class="review-text">@r.Text</div>
+        </div>
+    }
+    @if (!reviews.Any())
+    {
+        <p class="empty">Пока нет отзывов</p>
+    }
+</div>
