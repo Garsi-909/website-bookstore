@@ -1,0 +1,16 @@
+@{
+    string? returnUrl = ViewBag.ReturnUrl as string ?? "/";
+}
+<h1 class="page-title">Регистрация</h1>
+<form asp-action="Register" method="post" class="auth-form">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@returnUrl" />
+    <label>Логин <input type="text" name="username" required /></label>
+    <label>Пароль <input type="password" name="password" required /></label>
+    <button class="btn btn-primary btn-block">Зарегистрироваться</button>
+    <a href="/Account/Login" class="link">Уже есть аккаунт? Войти</a>
+    @if (ViewBag.Error != null)
+    {
+        <div class="error">@ViewBag.Error</div>
+    }
+</form>
