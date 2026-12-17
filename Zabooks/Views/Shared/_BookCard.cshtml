@@ -1,0 +1,76 @@
+@using System.Security.Claims
+@using Microsoft.EntityFrameworkCore
+@using Zabooks.Services
+@using Zabooks.Data
+@model Zabooks.Models.Book
+@Html.AntiForgeryToken()
+@{
+    var isAuth = User.Identity?.IsAuthenticated == true;
+    var inCart = false;
+    var qty = 0;
+    if (isAuth)
+    {
+        var db = Context.RequestServices.GetService(typeof(ApplicationDbContext)) as ApplicationDbContext;
+        var uid = int.Parse(User.FindFirstValue(AuthClaims.UserId)!);
+        var cart = db?.Carts.Include(c => c.Items).FirstOrDefault(c => c.UserId == uid);
+        var item = cart?.Items.FirstOrDefault(i => i.BookId == Model.Id);
+        if (item != null) { inCart = true; qty = item.Quantity; }
+    }
+}
+<div class="book-card" data-book-id="@Model.Id">
+    <a href="/Book/Details/@Model.Id" class="book-cover">
+        @if (!string.IsNullOrEmpty(Model.CoverImage))
+        { <img src="~/images/@Model.CoverImage" alt="@Model.Title" /> }
+        else
+        { <img src="~/images/book-default.png" alt="@Model.Title" /> }
+    </a>
+    <div class="price">@Model.Price.ToString("0") ₽</div>
+    <div class="title">@Model.Title</div>
+    <div class="author">@Model.Author?.Name</div>
+
+    @if (inCart)
+    {
+        <div class="cart-controls">
+            <div class="qty-row">
+                <button type="button" class="qty-btn" onclick="changeQty(@Model.Id, -1)">−</button>
+                <span class="qty-val" id="qty-@Model.Id">@qty</span>
+                <button type="button" class="qty-btn" onclick="changeQty(@Model.Id, 1)">+</button>
+            </div>
+            <button type="button" class="remove-btn" onclick="removeFromCart(@Model.Id)" title="Убрать из корзины">✕</button>
+        </div>
+    }
+    else
+    {
+        <form asp-controller="Cart" asp-action="Add" method="post" onsubmit="addToCart(event, @Model.Id)">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="bookId" value="@Model.Id" />
+            <button class="btn btn-primary btn-block">В корзину</button>
+        </form>
+    }
+</div>
+
+<script>
+    async function addToCart(e, bookId) {
+        e.preventDefault();
+        const form = e.target;
+        const resp = await fetch(form.action, { method: 'POST', body: new FormData(form) });
+        if (resp.ok) location.reload();
+    }
+    async function removeFromCart(bookId) {
+        const fd = new FormData();
+        fd.append('bookId', bookId);
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+        if (token) fd.append('__RequestVerificationToken', token);
+        await fetch('/Cart/Remove', { method: 'POST', body: fd });
+        location.reload();
+    }
+    async function changeQty(bookId, delta) {
+        const fd = new FormData();
+        fd.append('bookId', bookId);
+        fd.append('delta', delta);
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+        if (token) fd.append('__RequestVerificationToken', token);
+        await fetch('/Cart/ChangeQty', { method: 'POST', body: fd });
+        location.reload();
+    }
+</script>
