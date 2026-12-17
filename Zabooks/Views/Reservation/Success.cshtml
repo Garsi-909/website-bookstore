@@ -1,0 +1,16 @@
+@model Zabooks.Models.Reservation
+<h1 class="page-title">Бронь оформлена!</h1>
+<div class="checkout">
+    <p>Номер брони: <b>@Model.Id</b></p>
+    <p>Телефон: <b>@Model.Phone</b></p>
+    <p>Статус: <b>@Model.Status</b></p>
+    <p>Срок: до @Model.ExpiresAt?.ToString("dd.MM.yyyy HH:mm")</p>
+    <ul>
+        @foreach (var item in Model.Items)
+        {
+            <li>@item.Book?.Title × @item.Quantity — @item.Price ₽</li>
+        }
+    </ul>
+    <p>Итого: <b>@Model.TotalAmount ₽</b></p>
+    <a class="btn btn-primary" href="/">На главную</a>
+</div>
