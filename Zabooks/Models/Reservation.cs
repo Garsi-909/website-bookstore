@@ -7,11 +7,11 @@ public class Reservation
     public int StoreId { get; set; }
     public Store? Store { get; set; }
     public DateTime ReservationDate { get; set; } = DateTime.UtcNow;
-    public string Status { get; set; } = "pending"; // pending|confirmed|ready|issued|cancelled|expired
+    public string Status { get; set; } = "pending";
     public decimal TotalAmount { get; set; }
     public string? Comment { get; set; }
     public DateTime? ExpiresAt { get; set; }
-    public string? Phone { get; set; }  // ВАЖНО: привязанный телефон
+    public string? Phone { get; set; }  
     public List<ReservationItem> Items { get; set; } = new();
 }
 public class ReservationItem
