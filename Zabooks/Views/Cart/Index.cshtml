@@ -1,1 +1,85 @@
+@model Zabooks.Models.Cart
+@Html.AntiForgeryToken()
+@{
+    var total = Model.Items.Sum(i => i.Book!.Price * i.Quantity);
+    var count = Model.Items.Sum(i => i.Quantity);
+}
+<h1 class="page-title">Корзина</h1>
+<div class="cart-layout">
+    <section class="cart-grid-wrapper">
+        <div class="cart-grid">
+            @foreach (var item in Model.Items)
+            {
+                <div class="cart-card">
+                    <label class="cart-check">
+                        <input type="checkbox" name="selected" value="@item.BookId" checked />
+                    </label>
+                    <div class="cart-cover">
+                        @if (!string.IsNullOrEmpty(item.Book?.CoverImage))
+                        { <img src="~/images/@item.Book.CoverImage" /> }
+                        else
+                        { <img src="~/images/book-default.png" /> }
+                    </div>
+                    <div class="cart-price">@(item.Book!.Price.ToString("0")) ₽</div>
+                    <div class="cart-title">@item.Book.Title</div>
+                    <div class="cart-author">@item.Book.Author?.Name</div>
+                    <div class="cart-controls">
+                        <div class="qty-row">
+                            <button type="button" class="qty-btn" onclick="changeQty(@item.BookId, -1)">−</button>
+                            <span class="qty-val" id="qty-@item.BookId">@item.Quantity</span>
+                            <button type="button" class="qty-btn" onclick="changeQty(@item.BookId, 1)">+</button>
+                        </div>
+                        <button type="button" class="remove-btn" onclick="removeFromCart(@item.BookId)">✕</button>
+                    </div>
+                </div>
+            }
+            @if (!Model.Items.Any())
+            {
+                <p class="empty">Корзина пуста</p>
+            }
+        </div>
+    </section>
 
+    <aside class="cart-summary">
+        <div class="summary-title">Выбрано товаров: <span id="selectedCount">@count</span></div>
+        <div class="summary-price">Цена: <span id="selectedTotal">@total.ToString("0")</span> ₽</div>
+        <div class="summary-note">Внимание! Товар бронируется на определенный срок: 2 дня</div>
+        <a class="btn btn-primary btn-block" href="/Reservation/Checkout">Забронировать</a>
+    </aside>
+</div>
+
+<script>
+    function recalc() {
+        let count = 0, total = 0;
+        document.querySelectorAll('.cart-card').forEach(card => {
+            const cb = card.querySelector('input[type=checkbox]');
+            if (cb && cb.checked) {
+                const qty = parseInt(card.querySelector('.qty-val').textContent);
+                const price = parseInt(card.querySelector('.cart-price').textContent);
+                count += qty;
+                total += qty * price;
+            }
+        });
+        document.getElementById('selectedCount').textContent = count;
+        document.getElementById('selectedTotal').textContent = total;
+    }
+    document.querySelectorAll('.cart-card input[type=checkbox]').forEach(cb => cb.addEventListener('change', recalc));
+
+    async function removeFromCart(bookId) {
+        const fd = new FormData();
+        fd.append('bookId', bookId);
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+        if (token) fd.append('__RequestVerificationToken', token);
+        await fetch('/Cart/Remove', { method: 'POST', body: fd });
+        location.reload();
+    }
+    async function changeQty(bookId, delta) {
+        const fd = new FormData();
+        fd.append('bookId', bookId);
+        fd.append('delta', delta);
+        const token = document.querySelector('input[name="__RequestVerificationToken"]')?.value;
+        if (token) fd.append('__RequestVerificationToken', token);
+        await fetch('/Cart/ChangeQty', { method: 'POST', body: fd });
+        location.reload();
+    }
+</script>

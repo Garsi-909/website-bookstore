@@ -1,0 +1,36 @@
+@model List<Zabooks.Models.Reservation>
+<h1 class="page-title">Забронированные книги</h1>
+<div class="reservations">
+    @foreach (var r in Model)
+    {
+        <div class="reservation-card">
+            <div class="res-head">
+                <span>Бронь №@r.Id</span>
+                <span>Пользователь: @r.User?.Nickname</span>
+                <span>Тел.: @r.Phone</span>
+                <span>Статус: <b>@r.Status</b></span>
+            </div>
+            <ul>
+                @foreach (var item in r.Items)
+                {
+                    <li>@item.Book?.Title — @item.Quantity шт. × @item.Price ₽</li>
+                }
+            </ul>
+            <div>Итого: @r.TotalAmount ₽</div>
+            <form asp-controller="Reservation" asp-action="ChangeStatus" method="post" class="status-form">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@r.Id" />
+                <select name="status">
+                    <option value="pending" selected="@(r.Status == "pending")">Ожидает</option>
+                    <option value="ready" selected="@(r.Status == "ready")">Готов</option>
+                    <option value="issued" selected="@(r.Status == "issued")">Выдан</option>
+                    <option value="cancelled" selected="@(r.Status == "cancelled")">Отменён</option>
+                <button class="btn btn-primary btn-sm">Сменить статус</button>
+            </form>
+        </div>
+    }
+    @if (!Model.Any())
+    {
+        <p class="empty">Нет бронирований</p>
+    }
+</div>
