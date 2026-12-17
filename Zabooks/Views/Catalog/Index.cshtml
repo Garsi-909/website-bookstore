@@ -1,1 +1,51 @@
+@model List<Zabooks.Models.Book>
+@{
+    var cats = (List<Zabooks.Models.Category>)ViewBag.Categories;
+    var selected = (int[])ViewBag.SelectedCategories;
+    int page = (int)ViewBag.Page;
+    int totalPages = (int)ViewBag.TotalPages;
+    string? q = ViewBag.Query;
+}
+<h1 class="page-title">Каталог</h1>
+<div class="catalog-layout">
+    <aside class="filters">
+        <h2>Фильтры:</h2>
+        <form method="get" action="/Catalog">
+            <input type="hidden" name="q" value="@q" />
+            <div class="filters-box">
+                <div class="filters-title">Жанр</div>
+                @foreach (var c in cats)
+                {
+                    <label class="filter-item">
+                        <input type="checkbox" name="categories" value="@c.Id"
+                               @(selected.Contains(c.Id) ? "checked" : "") />
+                        <span>@c.Name</span>
+                    </label>
+                }
+            </div>
+            <button type="submit" class="btn btn-primary btn-block" style="margin-top:16px">Применить</button>
+            <a href="/Catalog" class="btn btn-primary btn-block" style="margin-top:8px;text-align:center">Сбросить</a>
+        </form>
+    </aside>
 
+    <section class="catalog-grid-wrapper">
+        <div class="catalog-grid">
+            @foreach (var b in Model)
+            {
+                <partial name="_BookCard" model="b" />
+            }
+            @if (!Model.Any())
+            {
+                <p class="empty">Ничего не найдено</p>
+            }
+        </div>
+    </section>
+</div>
+
+<div class="pagination">
+    @for (int i = 1; i <= totalPages; i++)
+    {
+        <a class="page-btn @(i == page ? "active" : "")"
+           href="/Catalog?page=@i&q=@q@(selected.Length>0 ? "&" + string.Join("&", selected.Select(s => $"categories={s}")) : "")">@i</a>
+    }
+</div>
