@@ -1,1 +1,30 @@
-
+@model Zabooks.Models.User
+@{
+    var avatars = (string[])ViewBag.Avatars;
+}
+<h1 class="page-title">Профиль</h1>
+<div class="profile-card">
+    <div class="profile-avatar">
+        <img src="~/images/@Model.Avatar" alt="avatar" />
+    </div>
+    <div class="profile-info">
+        <form asp-controller="Profile" asp-action="Update" method="post">
+            @Html.AntiForgeryToken()
+            <label>Никнейм
+                <input type="text" name="nickname" value="@Model.Nickname" required />
+            </label>
+            <label>Аватар
+                <select name="avatar">
+                    @foreach (var a in avatars)
+                    {
+                        <option value="@a" selected="@(a == Model.Avatar)">@a</option>
+                    }
+                </select>
+            </label>
+            <button class="btn btn-primary btn-edit-profile">Редактировать</button>
+        </form>
+    </div>
+</div>
+<a class="btn btn-secondary" href="/">Вернуться</a>
+@if (TempData["Success"] != null) { <div class="success">@TempData["Success"]</div> }
+@if (TempData["Error"] != null) { <div class="error">@TempData["Error"]</div> }
