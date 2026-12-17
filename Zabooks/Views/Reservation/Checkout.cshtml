@@ -1,1 +1,33 @@
+@model Zabooks.Models.Cart
+@{
+    var total = Model.Items.Sum(i => i.Book!.Price * i.Quantity);
+    var count = Model.Items.Sum(i => i.Quantity);
+}
+<h1 class="page-title">Подтверждение брони</h1>
+<div class="checkout">
+    <div class="checkout-list">
+        @foreach (var item in Model.Items)
+        {
+            <div class="checkout-item">
+                <span>@item.Book?.Title</span>
+                <span>@item.Quantity шт.</span>
+                <span>@(item.Book!.Price * item.Quantity) ₽</span>
+            </div>
+        }
+    </div>
+    <div class="checkout-total">Товаров: @count</div>
+    <div class="checkout-total">Итого: @total ₽</div>
 
+    <form asp-action="Confirm" method="post" class="checkout-form">
+        @Html.AntiForgeryToken()
+        <label>
+            Ваш телефон:
+            <input type="tel" name="phone" value="@ViewBag.Phone" required placeholder="+7 (___) ___-__-__" />
+        </label>
+        <button class="btn btn-primary btn-lg">Подтвердить бронь</button>
+    </form>
+    @if (TempData["Error"] != null)
+    {
+        <div class="error">@TempData["Error"]</div>
+    }
+</div>
